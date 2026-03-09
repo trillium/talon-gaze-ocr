@@ -779,14 +779,20 @@ def show_disambiguation():
             else:
                 c.paint.typeface = ""
             c.paint.textsize = max(round(match.text_height * 2), 15)
-            c.paint.style = c.paint.Style.FILL
-            c.paint.color = debug_color
             location = (match.visual_coordinates[0], match.visual_coordinates[1])
             # TODO: Check for nearby used locations, not just identical.
             while location in used_locations:
                 # Shift right.
                 location = (location[0] + match.text_height, location[1])
             used_locations.add(location)
+            # White border
+            c.paint.style = c.paint.Style.STROKE
+            c.paint.stroke_width = 3.0
+            c.paint.color = "FFFFFF"
+            c.draw_text(str(i + 1), *location)
+            # Fill
+            c.paint.style = c.paint.Style.FILL
+            c.paint.color = debug_color
             c.draw_text(str(i + 1), *location)
 
     ctx.tags = ["user.gaze_ocr_disambiguation"]
@@ -1182,12 +1188,17 @@ class GazeOcrActions:
                         c.paint.textsize = calculate_optimal_text_size(
                             c.paint, word.text, word.width, word.height
                         )
+                        text_x = word.left
+                        text_y = word.top + (word.height * 0.8)
+                        # White border
+                        c.paint.style = c.paint.Style.STROKE
+                        c.paint.stroke_width = 2.5
+                        c.paint.color = f"FFFFFF{alpha_byte:02X}"
+                        c.draw_text(word.text, text_x, text_y)
+                        # Fill
                         c.paint.style = c.paint.Style.FILL
                         c.paint.color = f"{debug_color}{alpha_byte:02X}"
-                        # Position baseline at ~80% down from top of OCR bounding box
-                        c.draw_text(
-                            word.text, word.left, word.top + (word.height * 0.8)
-                        )
+                        c.draw_text(word.text, text_x, text_y)
 
             elif type == "boxes":
                 # Box outlines don't interfere with text, so no background or fading needed
