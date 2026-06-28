@@ -868,6 +868,18 @@ def show_disambiguation():
                 # Shift right.
                 location = (location[0] + match.text_height, location[1])
             used_locations.add(location)
+            # Colored ring marks the two slots wired to parrot repeat/reverse
+            # (green = repeat = #1, red = reverse = #2). Drawn first so the
+            # number sits on top.
+            if i < 2:
+                ring_color = "00FF00" if i == 0 else "FF0000"
+                ring_radius = max(c.paint.textsize * 0.9, 16.0)
+                ring_cx = location[0] + c.paint.textsize * 0.3
+                ring_cy = location[1] - c.paint.textsize * 0.3
+                c.paint.style = c.paint.Style.STROKE
+                c.paint.stroke_width = 3.0
+                c.paint.color = ring_color
+                c.draw_circle(ring_cx, ring_cy, ring_radius)
             # White border
             c.paint.style = c.paint.Style.STROKE
             c.paint.stroke_width = 3.0
